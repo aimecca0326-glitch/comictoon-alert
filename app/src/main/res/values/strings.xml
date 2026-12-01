@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">코믹툰 알림</string>
+    <string name="channel_normal">일반 알림</string>
+    <string name="channel_normal_desc">주문·작업 등 보통 알림</string>
+    <string name="channel_urgent">중요 알림</string>
+    <string name="channel_urgent_desc">꼭 봐야 하는 알림. 무음·방해금지 모드에서도 울립니다</string>
+    <string name="status_wait">연결하는 중…</string>
+    <string name="status_ok">연결됨 · 알림을 받을 수 있습니다</string>
+    <string name="status_fail">연결 실패 · 인터넷을 확인하세요</string>
+    <string name="empty">아직 받은 알림이 없습니다</string>
+    <string name="clear">목록 비우기</string>
+</resources>

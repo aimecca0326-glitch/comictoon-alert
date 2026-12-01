@@ -1,0 +1,9 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+out/
+google-services.json
+*.p12
+service-account*.json

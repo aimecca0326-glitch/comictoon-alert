@@ -5,6 +5,8 @@
     <!-- 알림을 띄우기 위해 필요 (안드로이드 13 이상) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- PC 에서 푸시로 시킨 문자 보내기 (정해 둔 번호로만) -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
 
     <application
         android:allowBackup="true"
@@ -32,6 +34,11 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
+
+        <!-- 문자가 실제로 나갔는지 결과를 받는 곳 -->
+        <receiver
+            android:name=".SmsResult"
+            android:exported="false" />
 
     </application>
 </manifest>

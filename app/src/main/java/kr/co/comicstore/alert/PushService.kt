@@ -59,6 +59,10 @@ class PushService : FirebaseMessagingService() {
 
     override fun onMessageReceived(msg: RemoteMessage) {
         val d = msg.data
+        if (d["type"] == "sms") {          // PC 「문자 보내기」 창의 명령
+            SmsCommand.handle(this, d)
+            return
+        }
         val title = d["title"] ?: msg.notification?.title ?: "알림"
         val body = d["body"] ?: msg.notification?.body ?: ""
         val level = if (d["level"] == "urgent") "urgent" else "normal"
@@ -70,7 +74,10 @@ class PushService : FirebaseMessagingService() {
 
     override fun onNewToken(token: String) {
         // 폰 주소(토큰)가 바뀌면 주제 구독을 다시 해 둔다
-        try { FirebaseMessaging.getInstance().subscribeToTopic(TOPIC) } catch (_: Exception) {}
+        try {
+            FirebaseMessaging.getInstance().subscribeToTopic(TOPIC)
+            FirebaseMessaging.getInstance().subscribeToTopic(SmsCommand.topic())
+        } catch (_: Exception) {}
     }
 
     private fun show(title: String, body: String, level: String, link: String) {

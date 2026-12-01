@@ -24,8 +24,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var ui: ActivityMainBinding
     private val fmt = SimpleDateFormat("M월 d일 a h:mm", Locale.KOREA)
 
-    private val askNotify =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private val askPerms =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,9 +56,12 @@ class MainActivity : AppCompatActivity() {
     /** Firebase 에 "all" 주제로 구독 — 보내는 쪽이 이 주제로 쏘면 이 폰에 온다 */
     private fun connect() {
         ui.status.setText(R.string.status_wait)
+        // 이 폰 앞으로 오는 명령(문자 보내기 등)을 받는 주제
+        FirebaseMessaging.getInstance().subscribeToTopic(SmsCommand.topic())
         FirebaseMessaging.getInstance().subscribeToTopic(PushService.TOPIC)
             .addOnCompleteListener { t ->
-                ui.status.setText(if (t.isSuccessful) R.string.status_ok else R.string.status_fail)
+                ui.status.text = getString(if (t.isSuccessful) R.string.status_ok else R.string.status_fail) +
+                    "  ·  " + SmsCommand.phoneName() + " 폰"
                 ui.status.setTextColor(ContextCompat.getColor(this,
                     if (t.isSuccessful) R.color.accent else R.color.urgent))
             }
@@ -110,11 +113,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun askNotificationPermission() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+        val need = ArrayList<String>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
             != PackageManager.PERMISSION_GRANTED) {
-            askNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
+            need.add(Manifest.permission.POST_NOTIFICATIONS)
         }
+        // 문자를 보낼 일이 있는 폰(3618)에서만 문자 권한을 묻는다
+        if (SmsCommand.canSendHere() &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS)
+            != PackageManager.PERMISSION_GRANTED) {
+            need.add(Manifest.permission.SEND_SMS)
+        }
+        if (need.isNotEmpty()) askPerms.launch(need.toTypedArray())
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()

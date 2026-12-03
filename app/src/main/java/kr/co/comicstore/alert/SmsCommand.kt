@@ -18,7 +18,7 @@ import org.json.JSONObject
  * 안전장치 세 가지:
  *  1) 이 폰 앞으로 온 명령만 (phone 칸이 이 폰과 같아야)
  *  2) 암호(SMS_SECRET)가 맞아야
- *  3) 이 폰에 허용해 둔 번호로만 (처음엔 3618 → CJ택배문자 하나)
+ *  3) 이 폰에 허용해 둔 번호로만 (3618 → CJ택배문자, 3618 → 사장님 폰 0326 일정 알림)
  *
  * 결과는 알림 서버(noti-store)의 /sms-ack 에 남기고, PC 가 그걸 읽어 「보냄」을 띄운다.
  */
@@ -29,7 +29,10 @@ object SmsCommand {
 
     /** 폰마다 보내도 되는 번호. 여기 없는 번호로는 절대 안 보낸다. */
     private val ALLOWED = mapOf(
-        "3618" to setOf("15227513"),   // CJ택배문자 — 사장님 규칙: 3618 에서만
+        "3618" to setOf(
+            "15227513",      // CJ택배문자 — 사장님 규칙: 3618 에서만
+            "01031300326",   // 사장님 폰(0326) — 일정 알림 문자 (2026-12-03 사장님: 무선 디버깅 없이 늘 가게)
+        ),
     )
 
     private const val ACK_URL = "https://noti-store.anyak-push.workers.dev/sms-ack"
